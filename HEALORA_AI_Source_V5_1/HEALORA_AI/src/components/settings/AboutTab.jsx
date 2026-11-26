@@ -1,0 +1,6 @@
+import BrandLogo from '../BrandLogo'
+import MedicalDisclaimer from '../MedicalDisclaimer'
+import { BRAND } from '../../constants/brand'
+export default function AboutTab({ isEn }) {
+  return <section className="settings-section-box"><BrandLogo size={240} /><h3>HEALORA AI · V6.5</h3><p>{BRAND.slogan}</p><p>{isEn ? 'An academic health information assistant using local language models and reviewed reference retrieval. Clinical validation and external-provider acceptance remain separate gates.' : 'Trợ lý thông tin sức khỏe trong khuôn khổ Đồ án II, sử dụng mô hình ngôn ngữ cục bộ và truy xuất tài liệu đã rà soát. Kiểm định lâm sàng và nghiệm thu nhà cung cấp ngoài là các tiêu chí riêng.'}</p><p>{isEn ? 'Current references cover headaches and fever in adults. Personal memory is user-reported context, not a medical reference source.' : 'Nguồn hiện tập trung vào đau đầu và sốt ở người lớn. Trí nhớ cá nhân là ngữ cảnh do người dùng cung cấp, không phải nguồn tài liệu y khoa.'}</p><ul><li><a href="/privacy-policy">{isEn ? 'Privacy Policy — draft' : 'Chính sách quyền riêng tư — dự thảo'}</a></li><li><a href="/terms">{isEn ? 'Terms of Service — draft' : 'Điều khoản sử dụng — dự thảo'}</a></li></ul><MedicalDisclaimer lang={isEn ? 'en' : 'vi'} /></section>
+}

@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor U as Người dùng
+  participant UI as React Chat
+  participant API as Express Chat API
+  participant DB as MongoDB
+  participant R as RAG
+  participant O as Ollama
+  U->>UI: Gửi câu hỏi
+  UI->>API: POST /api/chat (session)
+  API->>DB: Kiểm tra phiên/quota và lịch sử
+  API->>R: Truy xuất đoạn tài liệu được duyệt
+  R-->>API: Chunks + nguồn hợp lệ hoặc không có
+  API->>O: Prompt + ngữ cảnh đã kiểm soát
+  O-->>API: Phản hồi
+  API->>API: Kiểm tra an toàn + disclaimer
+  API->>DB: Ghi hội thoại đúng userId
+  API-->>UI: Phản hồi + nguồn nếu đã xác minh
+  UI-->>U: Hiển thị nội dung, disclaimer và trạng thái

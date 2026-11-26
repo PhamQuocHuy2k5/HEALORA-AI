@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-11-20T10:48:55.466Z",
+  "scope": "static code/config assertions only; no integration or medical accuracy verification",
+  "summary": {
+    "PASS": 9,
+    "FAIL": 0
+  },
+  "results": [
+    {
+      "id": "LOCK-.",
+      "description": "manifest and lockfile names match for .",
+      "status": "PASS"
+    },
+    {
+      "id": "LOCK-back_end",
+      "description": "manifest and lockfile names match for back_end",
+      "status": "PASS"
+    },
+    {
+      "id": "LOCAL-AI",
+      "description": "local Ollama is configured as default provider",
+      "status": "PASS"
+    },
+    {
+      "id": "PAYMENT-SANDBOX",
+      "description": "Sandbox is default and live mode has explicit opt-in guard",
+      "status": "PASS"
+    },
+    {
+      "id": "GUEST-QUOTA",
+      "description": "guest limiter does not trust arbitrary client session ID",
+      "status": "PASS"
+    },
+    {
+      "id": "MEDICAL-DISCLAIMER",
+      "description": "every rendered non-user chat response references disclaimer component",
+      "status": "PASS"
+    },
+    {
+      "id": "DOCKER-OLLAMA",
+      "description": "development compose wires Ollama on host and removes legacy 9Router dependency",
+      "status": "PASS"
+    },
+    {
+      "id": "IGNORE-SECRETS",
+      "description": "gitignore covers local credentials",
+      "status": "PASS"
+    },
+    {
+      "id": "DOC-FREE",
+      "description": "local AI setup guide exists",
+      "status": "PASS"
+    }
+  ]
+}

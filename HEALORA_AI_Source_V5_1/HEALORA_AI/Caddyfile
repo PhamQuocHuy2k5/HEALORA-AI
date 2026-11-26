@@ -1,0 +1,26 @@
+
+{
+	auto_https off
+}
+
+(medchat_proxy) {
+	handle /api/* {
+		reverse_proxy backend:4000 {
+			# Disable buffering for streaming responses (chat, SSE)
+			flush_interval -1
+		}
+	}
+	handle {
+		reverse_proxy frontend:7860
+	}
+}
+
+# OneShield terminates TLS upstream and reaches this HTTP listener on port 8080.
+:8080 {
+	import medchat_proxy
+}
+
+# Direct HTTP requests to port 80 or domain
+:80, http://{$DOMAIN:medchat247.com} {
+	import medchat_proxy
+}

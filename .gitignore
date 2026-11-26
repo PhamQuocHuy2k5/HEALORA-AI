@@ -1,0 +1,49 @@
+﻿
+# Dependencies
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Security
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.log
+
+# Build
+dist/
+build/
+target/
+.next/
+coverage/
+
+# AI models
+*.gguf
+*.safetensors
+*.onnx
+*.pt
+
+# Database and private data
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.bson
+dump/
+uploads/
+backups/
+data/private/
+
+# IDE
+.vscode/
+.idea/
+
+# Archives
+*.zip
+*.rar
+*.7z
+

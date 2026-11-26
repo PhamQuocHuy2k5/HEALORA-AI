@@ -1,0 +1,16 @@
+{
+  "generatedAt": "2026-11-20T10:53:36.735Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "real_chat_generation",
+      "status": "PASS",
+      "detail": "Received non-empty model-generated text (contents omitted)"
+    },
+    {
+      "name": "real_embedding_generation",
+      "status": "PASS",
+      "dimensions": 768
+    }
+  ]
+}

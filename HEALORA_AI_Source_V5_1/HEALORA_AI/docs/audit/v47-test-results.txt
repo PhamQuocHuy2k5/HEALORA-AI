@@ -1,0 +1,170 @@
+=== medical disclaimer exit=0 ===
+TAP version 13
+# Subtest: Vietnamese safety text exactly matches approved copy
+ok 1 - Vietnamese safety text exactly matches approved copy
+  ---
+  duration_ms: 0.602907
+  type: 'test'
+  ...
+# Subtest: English warning explicitly identifies AI and disclaims medical diagnosis
+ok 2 - English warning explicitly identifies AI and disclaims medical diagnosis
+  ---
+  duration_ms: 0.984321
+  type: 'test'
+  ...
+# Subtest: Unknown locale safely falls back to Vietnamese
+ok 3 - Unknown locale safely falls back to Vietnamese
+  ---
+  duration_ms: 0.103296
+  type: 'test'
+  ...
+# Subtest: MessageBubble renders disclaimer for assistant content and while streaming
+ok 4 - MessageBubble renders disclaimer for assistant content and while streaming
+  ---
+  duration_ms: 0.369176
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57.827908
+
+
+=== preflight tests exit=0 ===
+TAP version 13
+# Subtest: reads dotenv without changing its source
+ok 1 - reads dotenv without changing its source
+  ---
+  duration_ms: 1.312044
+  type: 'test'
+  ...
+# Subtest: accepts legitimate no-purchase local configuration
+ok 2 - accepts legitimate no-purchase local configuration
+  ---
+  duration_ms: 0.981257
+  type: 'test'
+  ...
+# Subtest: rejects live payment and gateway combinations
+ok 3 - rejects live payment and gateway combinations
+  ---
+  duration_ms: 0.187292
+  type: 'test'
+  ...
+# Subtest: rejects missing secrets and production mode
+ok 4 - rejects missing secrets and production mode
+  ---
+  duration_ms: 0.150306
+  type: 'test'
+  ...
+# Subtest: recognizes canonical and latest model tags but not partial wrong names
+ok 5 - recognizes canonical and latest model tags but not partial wrong names
+  ---
+  duration_ms: 0.23286
+  type: 'test'
+  ...
+# Subtest: probes Ollama with a mocked response
+ok 6 - probes Ollama with a mocked response
+  ---
+  duration_ms: 0.323868
+  type: 'test'
+  ...
+# Subtest: keeps upstream errors private
+ok 7 - keeps upstream errors private
+  ---
+  duration_ms: 0.238028
+  type: 'test'
+  ...
+# Subtest: rejects malformed upstream model payload
+ok 8 - rejects malformed upstream model payload
+  ---
+  duration_ms: 0.160301
+  type: 'test'
+  ...
+# Subtest: extracts local MongoDB target without exposing URI password
+ok 9 - extracts local MongoDB target without exposing URI password
+  ---
+  duration_ms: 1.000716
+  type: 'test'
+  ...
+# Subtest: rejects SRV and malformed MongoDB targets
+ok 10 - rejects SRV and malformed MongoDB targets
+  ---
+  duration_ms: 0.851832
+  type: 'test'
+  ...
+# Subtest: only permits local TCP connectivity probing
+ok 11 - only permits local TCP connectivity probing
+  ---
+  duration_ms: 0.225219
+  type: 'test'
+  ...
+# Subtest: can test TCP port without claiming database authentication
+ok 12 - can test TCP port without claiming database authentication
+  ---
+  duration_ms: 0.142604
+  type: 'test'
+  ...
+# Subtest: backend readiness requires actual ready response
+ok 13 - backend readiness requires actual ready response
+  ---
+  duration_ms: 0.612913
+  type: 'test'
+  ...
+# Subtest: rejects non-local backend URLs to avoid arbitrary outbound requests
+ok 14 - rejects non-local backend URLs to avoid arbitrary outbound requests
+  ---
+  duration_ms: 0.126451
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58.876777
+
+
+=== ollama probe tests exit=0 ===
+TAP version 13
+# Subtest: only permits local Ollama, never external or authenticated URLs
+ok 1 - only permits local Ollama, never external or authenticated URLs
+  ---
+  duration_ms: 0.71748
+  type: 'test'
+  ...
+# Subtest: succeeds only when chat and embed return real-shaped outputs
+ok 2 - succeeds only when chat and embed return real-shaped outputs
+  ---
+  duration_ms: 0.609867
+  type: 'test'
+  ...
+# Subtest: never treats empty chat output as a passed integration check
+ok 3 - never treats empty chat output as a passed integration check
+  ---
+  duration_ms: 0.401645
+  type: 'test'
+  ...
+# Subtest: bad embedding and HTTP errors must block readiness
+ok 4 - bad embedding and HTTP errors must block readiness
+  ---
+  duration_ms: 0.280412
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53.836067
+

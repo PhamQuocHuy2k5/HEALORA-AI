@@ -1,0 +1,10 @@
+.medical-disclaimer {
+  display: flex; align-items: flex-start; gap: 8px;
+  max-width: 100%; padding: 10px 12px; margin: 8px 0 0;
+  border: 1px solid rgba(15, 118, 110, .24); border-radius: 10px;
+  background: rgba(15, 118, 110, .065);
+  color: var(--text-secondary, #475569);
+  font-size: 12px; line-height: 1.55; overflow-wrap: anywhere;
+}
+.medical-disclaimer__icon { font-weight: 700; color: #0f766e; flex: 0 0 auto; }
+@media (max-width: 600px) { .medical-disclaimer { font-size: 12px; padding: 9px; } }

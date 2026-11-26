@@ -1,0 +1,55 @@
+[
+  {
+    "id": "headache-information-2026-11-17",
+    "title": "Headaches — original English reference",
+    "url": "https://www.nhs.uk/symptoms/headaches/",
+    "sourceVersion": "Page last reviewed 2024-04-17",
+    "retrievedAt": "2026-11-25T11:54:56.874Z",
+    "reviewBy": "2026-12-02T11:54:56.874Z",
+    "license": "OGL-UK-3.0",
+    "licenseUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "termsUrl": "https://www.nhs.uk/our-policies/terms-and-conditions/",
+    "exclusionsUrl": "https://www.nhs.uk/our-policies/terms-and-conditions/content-not-licensed-for-re-use/",
+    "rightsReviewedAt": "2026-11-25",
+    "contentType": "HEALORA-authored adaptation of public-sector text; no images, logos, third-party content or medical devices",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "adapted": true,
+    "scope": "General headache information, not individual diagnosis",
+    "aliases": [
+      "headache",
+      "headaches",
+      "đau đầu",
+      "nhức đầu"
+    ],
+    "text": "Headache self-care information includes hydration, regular meals, rest when unwell and avoiding alcohol or prolonged eye strain. Common reported causes listed by the source include colds or flu, stress, alcohol, posture or eyesight problems, skipped meals, insufficient fluids, taking too many painkillers, and hormonal changes around periods or menopause. Recurrent headaches or symptoms that persist or deteriorate warrant professional assessment. A sudden exceptionally painful headache, weakness, seizure, confusion, speech or walking difficulty, loss of vision, or fever with neck stiffness requires emergency assessment. This is a short HEALORA AI adaptation, not a complete clinical guideline or an individual diagnosis; consult the linked original for its full context.",
+    "summaryVi": "Tài liệu tham khảo nêu một số yếu tố thường liên quan đến đau đầu như cảm lạnh hoặc cúm, căng thẳng, rượu, tư thế hoặc vấn đề thị lực, bỏ bữa, thiếu nước, dùng quá nhiều thuốc giảm đau và thay đổi nội tiết quanh kỳ kinh hoặc mãn kinh. Nghỉ ngơi khi không khỏe, uống đủ nước, ăn đều và tránh rượu hoặc căng mắt kéo dài là các biện pháp tự chăm sóc được trang đề cập. Nếu đau đầu tái diễn, kéo dài hoặc nặng lên, nên tìm tư vấn y tế. Đau đầu đột ngột dữ dội, yếu liệt, co giật, lú lẫn, khó nói hoặc đi lại, mất thị lực, hay sốt kèm cứng cổ cần được đánh giá cấp cứu.",
+    "sha256": "c99c924c2b094d62d6321af647a8f407dec6b30c8a15d401f83162dcc5378899"
+  },
+  {
+    "id": "adult-fever-information-2026-11-17",
+    "title": "High temperature in adults — original English reference",
+    "url": "https://www.nhs.uk/symptoms/fever-in-adults/",
+    "sourceVersion": "Page last reviewed 2026-10-19",
+    "retrievedAt": "2026-11-25T11:54:56.874Z",
+    "reviewBy": "2026-12-02T11:54:56.874Z",
+    "license": "OGL-UK-3.0",
+    "licenseUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "termsUrl": "https://www.nhs.uk/our-policies/terms-and-conditions/",
+    "exclusionsUrl": "https://www.nhs.uk/our-policies/terms-and-conditions/content-not-licensed-for-re-use/",
+    "rightsReviewedAt": "2026-11-25",
+    "contentType": "HEALORA-authored adaptation of public-sector text; no images, logos, third-party content or medical devices",
+    "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "adapted": true,
+    "scope": "Adults only; do not apply this source to children or infants",
+    "aliases": [
+      "fever",
+      "temperature",
+      "sốt",
+      "nóng sốt",
+      "ớn lạnh"
+    ],
+    "text": "For adults, a temperature of at least 38 degrees Celsius is generally considered a fever, although chills or feeling feverish can occur below this reading. General self-care information includes rest and adequate fluids. Fever that fails to improve or becomes worse despite home care needs urgent professional advice. This reference is for adults; children and infants require age-appropriate guidance. This is a brief HEALORA AI adaptation, not a complete clinical guideline or an individual diagnosis; consult the original for context.",
+    "summaryVi": "Ở người lớn, nhiệt độ từ 38°C thường được xem là sốt, dù ớn lạnh hoặc cảm thấy sốt có thể xuất hiện khi nhiệt độ thấp hơn. Nghỉ ngơi và uống đủ nước là hướng dẫn tự chăm sóc chung được tài liệu nêu. Nếu sốt không cải thiện hoặc nặng lên dù đã tự chăm sóc, hãy tìm tư vấn y tế khẩn. Thông tin này chỉ áp dụng cho người lớn; trẻ em và trẻ sơ sinh cần hướng dẫn phù hợp độ tuổi.",
+    "sha256": "e9c63b6fc031d66a7f20bce5965ce8b7a9854fd9d09e36c506d85c46222302b8"
+  }
+]

@@ -1,0 +1,385 @@
+{
+  "generatedAt": "2026-11-17T08:20:42.975Z",
+  "gitRepository": false,
+  "gate": "GATE_1_BLOCKED_NO_ADVANCEMENT",
+  "checks": {
+    "frontendTests": {
+      "command": "npm.cmd test",
+      "passed": 15,
+      "failed": 0
+    },
+    "backendTests": {
+      "command": "npm.cmd test (back_end)",
+      "passed": 261,
+      "failed": 0,
+      "files": 21
+    },
+    "nodeContractTests": {
+      "passed": 42,
+      "failed": 0
+    },
+    "frontendBuild": {
+      "command": "npm.cmd run build",
+      "exitCode": 0
+    },
+    "syntax": {
+      "requestedJavaScriptFiles": "PASS",
+      "jsx": "validated by frontend build"
+    },
+    "securityConfig": {
+      "passed": 6,
+      "failed": 0
+    },
+    "staticGateChecks": {
+      "passed": 9,
+      "failed": 0
+    },
+    "integration": {
+      "command": "npm.cmd run test:integration:local (back_end)",
+      "passed": 10,
+      "failed": 0,
+      "target": "http://127.0.0.1:4000",
+      "realServices": [
+        "MongoDB",
+        "Ollama"
+      ],
+      "temporaryAccountsCleaned": true
+    },
+    "isolatedStartupIntegration": {
+      "command": "npm.cmd run test:integration:isolated (back_end)",
+      "passed": 10,
+      "failed": 0,
+      "backendStoppedAfterRun": true
+    },
+    "ollamaInference": {
+      "realChat": "PASS",
+      "realEmbedding": "PASS",
+      "dimensions": 768
+    },
+    "npmAudit": {
+      "frontend": "BLOCKED: npm advisory network request failed",
+      "backend": "BLOCKED: npm advisory network request failed"
+    },
+    "lint": {
+      "exitCode": 0,
+      "remainingWarnings": [
+        "Two pre-existing unused variables in scripts/eval-lifecycle.mjs"
+      ]
+    }
+  },
+  "fixed": [
+    "AuthModal JSX syntax and obsolete Google mock controls",
+    "Username/email login and backward compatibility",
+    "Normalized unique username index and validation",
+    "Backend admin/monitoring authorization",
+    "Allowlisted public account and payment responses",
+    "Private development seed password input",
+    "Durable web session revocation in MongoDB",
+    "Bcrypt 72-byte limits and LLM deadline/cancellation",
+    "CSRF origin/content-type checks and unsafe chat links",
+    "Local source retrieval, provenance, disclaimer, follow-up questions and percentage suppression",
+    "Outdated frontend brand assertions and diagnostic terminology"
+  ],
+  "constraintsAndRemaining": [
+    "Permanent DA2HP/ND1 accounts require the operator to run npm.cmd run seed:dev in back_end and enter real email addresses and private passwords; no default passwords were generated or stored.",
+    "Neo4j GraphRAG was not certified; default local RAG explicitly reports graphEnabled:false.",
+    "Only two short source adaptations are loaded, with reviewed rights metadata and expiry on 2026-11-24; not a clinically validated medical knowledge base.",
+    "Full dependency vulnerability audit is incomplete because npm advisory requests failed.",
+    "Interactive browser acceptance of the full Dashboard and actual SMTP email delivery were not completed.",
+    "Repository-wide licensing acceptance and clinical safety review remain open; no Gate was advanced."
+  ],
+  "modifiedSourceFiles": [
+    {
+      "path": "back_end/.env.example",
+      "sha256": "68cbc17ba535db7ae8ac5a7709af8c1128f19a2b8e95b6b5448f37f4337ef7fa"
+    },
+    {
+      "path": "back_end/package.json",
+      "sha256": "f18dc7bf2a239cf74501b89ec37e5d61d4ad4a7374c72bf75c11b4ea8ed018c6"
+    },
+    {
+      "path": "back_end/scripts/seed-dev-accounts.js",
+      "sha256": "d09bea4ecae2cdabf8ac9bf59a80c7a3642cd7d9dfaa58c6eeac27cd101eb1b1"
+    },
+    {
+      "path": "back_end/scripts/verify-local-integration.js",
+      "sha256": "c2ae8c4ae6dbebc7f27f97201d7103ee6b4ace592f7dc14569ae5edb014efe96"
+    },
+    {
+      "path": "back_end/src/config/env.js",
+      "sha256": "ef01d64e0a21056d33caa595b4d0b093f09382eafc38748c304d07c061eee1bc"
+    },
+    {
+      "path": "back_end/src/config/specialties.js",
+      "sha256": "48c73329ddf7cf8fb0e329b92fc627167455e6dc4248a45b93ed8943f57aeb71"
+    },
+    {
+      "path": "back_end/src/db/auth_session.model.js",
+      "sha256": "1c21d099aa373284904c9a111d34b7daed3fd4171d5f257f1cbf248e8dfad5a9"
+    },
+    {
+      "path": "back_end/src/db/email_verification.model.js",
+      "sha256": "e85b84a877d7bae57ccdf50ec17d69a21046a1cb9731b8633c3bb80de9a7cba1"
+    },
+    {
+      "path": "back_end/src/db/user.model.js",
+      "sha256": "9d75de796501f15a12a0e9a7b73a5564bb8710c4228932aad8af22cef451f7b3"
+    },
+    {
+      "path": "back_end/src/db/usersRepo.js",
+      "sha256": "ecdfb01c5abc8138eeb2174f04080c3c5d95818ede1788b3be4c237bd45c6e82"
+    },
+    {
+      "path": "back_end/src/middleware/errorHandler.js",
+      "sha256": "14f7563d6778c8e866ebb7689056d7d3484536620d17aaa2fa8e3f0820cdce31"
+    },
+    {
+      "path": "back_end/src/middleware/requestSecurity.js",
+      "sha256": "a46995cd791c02919328ecdaa1591b94e525c7232181a8dbb5a2051416fc38a2"
+    },
+    {
+      "path": "back_end/src/middleware/requestSecurity.test.js",
+      "sha256": "c8bf4fa978bf0c324d6988dbb80c51be951d2a9f33851d5c48c7642f832c5e6f"
+    },
+    {
+      "path": "back_end/src/routes/account.routes.js",
+      "sha256": "887f76f6d51976c3be5039cee2dcd60f7e226d88571a5b8cf27080c7b582dbc5"
+    },
+    {
+      "path": "back_end/src/routes/admin.authorization.test.js",
+      "sha256": "ccc7d96ba05554be6f78b12f61eb7370925288b57eeb69479eec6b03df320a11"
+    },
+    {
+      "path": "back_end/src/routes/admin.routes.js",
+      "sha256": "372991bba0e875732521e158bbdae5013d322ac276f9771ffd2c7ac1d40c3f29"
+    },
+    {
+      "path": "back_end/src/routes/auth.routes.js",
+      "sha256": "f4b72f49c83f4ff2cb1b7f1e781b78b5d1b96f6de24a1a9201510318a1a6e649"
+    },
+    {
+      "path": "back_end/src/routes/auth.routes.test.js",
+      "sha256": "20a4a7da7edd523f1a4d30ed8fbf1d2b6f5e57f8a707eca8127da848fb94139d"
+    },
+    {
+      "path": "back_end/src/routes/chat.routes.js",
+      "sha256": "356a273465331de3833451f661fefa0d9322ea5e1c96ea96d3985f7de7b1f202"
+    },
+    {
+      "path": "back_end/src/routes/monitoring.routes.js",
+      "sha256": "6b09e38cdcb24f5f31697ded7c78a5720208c2e4a001f08456bbe7f76eec0f80"
+    },
+    {
+      "path": "back_end/src/routes/payment.routes.js",
+      "sha256": "83ef420c75ab6baa48de09dd69d4f985e79b61fe51a1b55fc150598a4126bec3"
+    },
+    {
+      "path": "back_end/src/server.js",
+      "sha256": "fe78039637a6532c0b616a1f94e5be310f346698131560a280f309226519befd"
+    },
+    {
+      "path": "back_end/src/services/auth/authCache.js",
+      "sha256": "a9ee2559153487b6efb9d3a061aa846a3fec4def5fde663fbfb148584d9d4e48"
+    },
+    {
+      "path": "back_end/src/services/auth/devAccounts.js",
+      "sha256": "99a74a99a091cc8d4bed1937a59c7ccce0e69e3298617a0ba2aaf58bccd92000"
+    },
+    {
+      "path": "back_end/src/services/auth/devAccounts.test.js",
+      "sha256": "f589519841c3a13a46ce00215647b526dd413ea66f6291054acda7d061d0d0f7"
+    },
+    {
+      "path": "back_end/src/services/chat/generateReply.js",
+      "sha256": "4b5c52d02244895e5bcf19689cf1984a7a5ebc5414d93fcb9a0631b6fef37c41"
+    },
+    {
+      "path": "back_end/src/services/chat/staticSuggestionReplies.js",
+      "sha256": "fdd5751b19241117652acdaa368d33f6ac0eb63e367d87aad91b2e32d89d84b7"
+    },
+    {
+      "path": "back_end/src/services/chat/staticSuggestionReplies.test.js",
+      "sha256": "4c65c2744f7ee48587ccec2e967610c097b1f233d7383bf8fa30c54407baa052"
+    },
+    {
+      "path": "back_end/src/services/emailVerification.service.js",
+      "sha256": "f1f2ab1bd41eca2ca3b33d4d12788adcb45def4015617acfa43a68431d679bf6"
+    },
+    {
+      "path": "back_end/src/services/graphrag/formatContext.js",
+      "sha256": "cb41ee5b990341230c7f94c60f4df1610a1579d491288896c7c89644d53984bb"
+    },
+    {
+      "path": "back_end/src/services/graphrag/neo4jClient.js",
+      "sha256": "e15111f635d37e1863c532135395dc8e6249941845df9b7f7ea56a049ff91b27"
+    },
+    {
+      "path": "back_end/src/services/llm/llmClient.js",
+      "sha256": "1616aed90c5b25978aa3a82a5b4324ef74352ac9adef640bd846ecbadae3280a"
+    },
+    {
+      "path": "back_end/src/services/llm/llmClient.test.js",
+      "sha256": "378f3d7458bc28aa33f7507a4355e4f211d55ce6ec62c0971a01135e315ad666"
+    },
+    {
+      "path": "back_end/src/services/prompts/partials/baseGuidelines.en.hbs",
+      "sha256": "47688d83a22f16fcfd87154b602e9c1c88a6e734466da5d94d39a14500ad1ac4"
+    },
+    {
+      "path": "back_end/src/services/prompts/partials/baseGuidelines.vi.hbs",
+      "sha256": "f132fbb6b762c71a9be30410e390668c75bcac17c41218420b1227048b81eb91"
+    },
+    {
+      "path": "back_end/src/services/prompts/partials/phase2Structure.en.hbs",
+      "sha256": "0a13d25dd290dd9aeec032eb4ffdb3170b258f617026e7d9e05d9822b883c98f"
+    },
+    {
+      "path": "back_end/src/services/prompts/partials/phase2Structure.vi.hbs",
+      "sha256": "7e10e0fd6ac1d32555859247d107612041eb73fd1fcf6fa7c5a1ef2eb2ebbf86"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/dermatology.en.hbs",
+      "sha256": "48e11abae0f3a1f7a034d3e62bdcf7b6517c486ee6815d557c34de7852b6c823"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/dermatology.vi.hbs",
+      "sha256": "dc80baf84451399eab5638ade26c57ddd64db0c1f3974aa8cbe761588821a88d"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/general.en.hbs",
+      "sha256": "48e11abae0f3a1f7a034d3e62bdcf7b6517c486ee6815d557c34de7852b6c823"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/general.vi.hbs",
+      "sha256": "dc80baf84451399eab5638ade26c57ddd64db0c1f3974aa8cbe761588821a88d"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/health_consultation.en.hbs",
+      "sha256": "b73c47ce759c02b9835ee301c3564155f0ee9976b6e24953cf16d368d1a599c2"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/health_consultation.vi.hbs",
+      "sha256": "18c63bad78b8878fc0625878a159da9f93767ff5a293432aeba0ec5cdd122522"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/nutrition.en.hbs",
+      "sha256": "48e11abae0f3a1f7a034d3e62bdcf7b6517c486ee6815d557c34de7852b6c823"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/nutrition.vi.hbs",
+      "sha256": "dc80baf84451399eab5638ade26c57ddd64db0c1f3974aa8cbe761588821a88d"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/pediatrics.en.hbs",
+      "sha256": "3f26553e610cd40de361445ecf39600bcb331c7e28d477aca6b7d57ce56b1394"
+    },
+    {
+      "path": "back_end/src/services/prompts/templates/pediatrics.vi.hbs",
+      "sha256": "a7321e3358c944d02923fa3bc4dfbf235f95e8cda65267402d70902ac4cd9e92"
+    },
+    {
+      "path": "back_end/src/services/rag/corpus.json",
+      "sha256": "95b2e79d7c5b7bbc49900db0e23c0520abc4febe682533714e11f820c697faef"
+    },
+    {
+      "path": "back_end/src/services/rag/localReply.js",
+      "sha256": "b75f5f263b3caf7f343871ca3a3bb03817cac7c533b14740d70e13ed56707a4c"
+    },
+    {
+      "path": "back_end/src/services/rag/localRetrieval.js",
+      "sha256": "e7e80869d6efacc6e9b1c94f5155ff7485a254f6dd17497435dfe0cde84dd5c8"
+    },
+    {
+      "path": "back_end/src/services/rag/localRetrieval.test.js",
+      "sha256": "eb62a99d35bb7a054f53e7d3d38d572a5e294d94c410b49510a86b45f665b078"
+    },
+    {
+      "path": "back_end/src/services/rag/README.md",
+      "sha256": "26da1036f0d1ef6ab5bc3c311131ecd40ff6f308e4a5b057282c8e8ac1a24eb4"
+    },
+    {
+      "path": "back_end/src/utils/accountValidation.js",
+      "sha256": "7511f11aea2cb2e9f2642baabe2bf02dcf17ad9a61964aaa7d31be15a6983b79"
+    },
+    {
+      "path": "back_end/src/utils/jwt.js",
+      "sha256": "663575b69de6dca643b3dd2cca08496647201222c9b4d8a592c6d8ecc3b717ad"
+    },
+    {
+      "path": "back_end/src/utils/medicalSafety.js",
+      "sha256": "1dd5b5dcde126345d3d70bda8ed6cd4806963e1dd658bfc8f93530bea22f97ed"
+    },
+    {
+      "path": "back_end/src/utils/passwordHash.js",
+      "sha256": "da1e7061e188ccbf3cd17c193f5002baa70432ae291d3b50389a55ae2cb8c34b"
+    },
+    {
+      "path": "back_end/src/utils/publicPayment.js",
+      "sha256": "e6e86321f969816e0e11107f76365a6f265ad958f66db1e183a52292c1c0577a"
+    },
+    {
+      "path": "back_end/src/utils/readiness.js",
+      "sha256": "e1daa76294a7fb2afc1a608ad82bb6adb419fa0b1dd609084623fc57e641c28e"
+    },
+    {
+      "path": "back_end/src/utils/readiness.test.mjs",
+      "sha256": "d9c374a3e771d28d74054a955417910f3528903ed371df712b582dd9dfcf7fa2"
+    },
+    {
+      "path": "back_end/src/utils/securityContracts.test.js",
+      "sha256": "a76135603c2d99d101b3b92aa2a57e7969d8309d55867a4512c6a2249c213e58"
+    },
+    {
+      "path": "back_end/vitest.config.js",
+      "sha256": "aacace1079ae28cfbf8b8d549d67fb54f49bd19a1a1d43d42b5b4229f0b9f2a4"
+    },
+    {
+      "path": "src/App.jsx",
+      "sha256": "5875a1e13dbc8d6f2849a1a72fc9cb546680bf96b39459c2e79d87559f44fedb"
+    },
+    {
+      "path": "src/components/__tests__/ClinicalStatusIndicator.test.js",
+      "sha256": "a6560e1434bf85f6a0ac94ee3cbd85202a5b3d90d28b4945af24e6729a5aec18"
+    },
+    {
+      "path": "src/components/__tests__/ProductSafety.test.jsx",
+      "sha256": "fbe8b7cf3206df9e676d17e9d1038f825d8df07f691d6219d41c049573f53a8c"
+    },
+    {
+      "path": "src/components/AuthModal.jsx",
+      "sha256": "b5737c5fc72d030354639a45189c70c3269e3aa92c5fd03cd1c816c63fae6689"
+    },
+    {
+      "path": "src/components/MessageBubble.jsx",
+      "sha256": "753adee2912ce4f725d5a2f2f121916c8dda6761292d10b884fd3a878a5c21e7"
+    },
+    {
+      "path": "src/components/settings/PaymentTab.jsx",
+      "sha256": "bd39e64fab9fc870af555191de7d4f8d3077d07f632c565b10d24ae08196e643"
+    },
+    {
+      "path": "src/constants/medicalDisclaimer.js",
+      "sha256": "1400bf3337026f651b00c08c7c1197e239154e8751fc892a44cd4b222908ec96"
+    },
+    {
+      "path": "src/data/account.js",
+      "sha256": "650c8f7200d1b23d2ace8d6a6f07ae18f129fb0c244db42df7f348b932af07a9"
+    },
+    {
+      "path": "src/data/clinicalStages.js",
+      "sha256": "4302a3b0e434c57ea69043d649cc1567623a22bfda29156c39a5e9941df67963"
+    },
+    {
+      "path": "src/data/specialties.js",
+      "sha256": "3472151e972e7ff13bdf805b2f1b3b18cc7e15bf6393d7a6727c1cf605026dab"
+    },
+    {
+      "path": "src/hooks/useAccount.js",
+      "sha256": "e2b42e42c0eef32472d66b015a0347277c15e2c57abb5e9db0c896efa3b1e2c1"
+    },
+    {
+      "path": "vitest.config.js",
+      "sha256": "f079534471d8ca7366b66917567b0fee1a95bf6a31515dc6669e04ed2078e1df"
+    }
+  ]
+}

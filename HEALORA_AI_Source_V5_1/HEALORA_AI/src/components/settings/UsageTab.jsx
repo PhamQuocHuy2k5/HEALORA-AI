@@ -1,0 +1,15 @@
+﻿import { useEffect, useState } from 'react'
+export default function UsageTab({ plan, isEn, onFetchUsage }) {
+  const [usage, setUsage] = useState(null), [error, setError] = useState('')
+  useEffect(() => { let alive = true; onFetchUsage().then(data => { if (alive) setUsage(data) }).catch(e => { if (alive) setError(e.message) }); return () => { alive = false } }, [onFetchUsage])
+  if (error) return <p role="alert">{error}</p>
+  if (!usage) return <p role="status">{isEn ? 'Loading usage…' : 'Đang tải mức sử dụng…'}</p>
+  const number = value => Number(value || 0).toLocaleString(isEn ? 'en-US' : 'vi-VN')
+  const percent = usage.tokenLimit ? Math.min(100, Math.round(usage.tokensUsed / usage.tokenLimit * 100)) : 0
+  return <section><div className="settings-section-box"><h3>{isEn ? 'Current UTC month' : 'Tháng hiện tại theo UTC'} · {usage.period}</h3><p>{isEn ? 'Token counts are estimates from character length plus a fixed context allowance, not tokenizer measurements from Ollama. They are used by the backend quota. Daily rows come from completed request logs; saved conversation counts can change when you delete history.' : 'Token được ước tính từ độ dài ký tự cộng phần dự phòng ngữ cảnh, chưa phải số đo từ tokenizer của Ollama. Backend dùng số này để kiểm tra hạn mức. Bảng ngày lấy từ nhật ký yêu cầu hoàn tất; số hội thoại đã lưu thay đổi khi bạn xóa lịch sử.'}</p>
+    <dl className="settings-facts"><div><dt>{isEn ? 'Plan' : 'Gói'}</dt><dd>{plan.name}</dd></div><div><dt>{isEn ? 'Estimated quota used' : 'Hạn mức đã dùng (ước tính)'}</dt><dd>{number(usage.tokensUsed)} / {number(usage.tokenLimit)}</dd></div><div><dt>{isEn ? 'In-flight reservation' : 'Dự phòng yêu cầu đang xử lý'}</dt><dd>{number(usage.reservedTokens)}</dd></div><div><dt>{isEn ? 'Next reset' : 'Làm mới hạn mức'}</dt><dd>{new Date(usage.resetsAt).toLocaleString(isEn ? 'en-US' : 'vi-VN')}</dd></div><div><dt>{isEn ? 'Input / output estimates' : 'Ước tính đầu vào / đầu ra'}</dt><dd>{number(usage.inputTokens)} / {number(usage.outputTokens)}</dd></div></dl>
+    <progress max={100} value={percent} aria-label={isEn ? 'Quota used' : 'Hạn mức đã dùng'} />
+    <dl className="settings-facts">{[['conversations', 'Hội thoại đã lưu', 'Saved conversations'], ['questions', 'Câu hỏi đã lưu', 'Saved questions'], ['responses', 'Phản hồi AI đã lưu', 'Saved AI replies']].map(([key, vi, en]) => <div key={key}><dt>{isEn ? en : vi}</dt><dd>{number(usage.counts?.[key])}</dd></div>)}</dl>
+    </div><div className="settings-section-box"><h3>{isEn ? 'Recorded daily usage' : 'Mức sử dụng được ghi nhận theo ngày'}</h3>{!usage.days?.length ? <p>{isEn ? 'No completed requests recorded this month.' : 'Chưa ghi nhận yêu cầu hoàn tất trong tháng này.'}</p> : <div className="settings-table-scroll"><table><thead><tr><th>{isEn ? 'Date (UTC)' : 'Ngày (UTC)'}</th><th>{isEn ? 'Completed requests' : 'Yêu cầu hoàn tất'}</th><th>{isEn ? 'Estimated tokens' : 'Token ước tính'}</th></tr></thead><tbody>{usage.days.map(day => <tr key={day._id}><td>{day._id}</td><td>{number(day.requests)}</td><td>{number(day.totalTokens)}</td></tr>)}</tbody></table></div>}</div>
+  </section>
+}

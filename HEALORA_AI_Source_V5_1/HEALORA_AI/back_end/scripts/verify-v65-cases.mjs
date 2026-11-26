@@ -1,0 +1,242 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { UserModel } from '../src/db/user.model.js'
+import { AuthSessionModel } from '../src/db/auth_session.model.js'
+import { ConversationModel } from '../src/db/conversation.model.js'
+import { UserMemoryModel } from '../src/db/user_memory.model.js'
+import { AccountEventModel } from '../src/db/account_event.model.js'
+import { createDevelopmentAccount } from '../src/services/auth/devAccounts.js'
+import { getActiveMemoryContext } from '../src/services/memory/memoryRetrieval.js'
+import { encryptText } from '../src/utils/memoryCrypto.js'
+import { groundedProposals } from '../src/services/memory/memoryExtractor.js'
+import { reserveMonthlyUsage, settleMonthlyUsage, usagePeriod } from '../src/services/usage.js'
+import { UsageBucketModel } from '../src/db/usage_bucket.model.js'
+
+export async function verifyV65({ agent, check, captcha, mail, password, googleChallenge, signup, user }) {
+  let client = agent(), other = agent(), otherUser, memoryId, administrator
+  const login = (target = client, rememberMe = false) => target.post('/api/auth/signin').send({ email: signup.email, password: signup.password, rememberMe, captchaToken: captcha('signin') })
+  await check('V65 session cookies: browser-session vs persistent Remember Me, real JWT expiry', async () => {
+    const normal = await login()
+    assert.equal(normal.status, 200)
+    const cookie = normal.headers['set-cookie'][0]
+    assert.ok(!/Max-Age|Expires=/i.test(cookie)); assert.match(cookie, /HttpOnly/); assert.match(cookie, /SameSite=Lax/)
+    const remembered = await login(agent(), true)
+    assert.match(remembered.headers['set-cookie'][0], /Max-Age=2592000/)
+    const sessions = await client.get('/api/auth/sessions')
+    assert.equal(sessions.status, 200)
+    const current = sessions.body.sessions.find(item => item.current)
+    assert.equal(current.rememberMe, false); assert.equal(current.kind, 'web')
+    assert.ok(new Date(current.expiresAt) - Date.now() <= 8 * 3600000)
+    for (const item of sessions.body.sessions) for (const key of ['token', 'refreshToken', 'secret']) assert.ok(!(key in item))
+  })
+  await check('V65 refresh revokes the old credential and preserves absolute expiry/authentication age', async () => {
+    const response = await login()
+    const oldCookie = response.headers['set-cookie'][0].split(';')[0]
+    const before = (await client.get('/api/auth/sessions')).body.sessions.find(item => item.current)
+    const stale = new Date(Date.now() - 10 * 60000)
+    await AuthSessionModel.updateOne({ jti: before.id }, { $set: { authenticatedAt: stale, reauthenticatedAt: stale } })
+    const refreshed = await client.post('/api/auth/session/refresh')
+    assert.equal(refreshed.status, 200)
+    assert.equal((await agent().get('/api/auth/me').set('Cookie', oldCookie)).status, 401)
+    const after = (await client.get('/api/auth/sessions')).body.sessions.find(item => item.current)
+    assert.equal(new Date(after.authenticatedAt).getTime(), stale.getTime())
+    assert.ok(new Date(after.expiresAt) <= new Date(before.expiresAt))
+    assert.equal((await client.get('/api/account/data/export')).status, 403)
+    assert.equal((await client.post('/api/auth/reauth').send({ password: signup.password })).status, 200)
+    assert.equal((await client.get('/api/account/data/export')).status, 200)
+  })
+  await check('V65 locked/disabled/deleted accounts cannot sign in or reuse active sessions', async () => {
+    for (const status of ['locked', 'disabled', 'deleted']) {
+      await UserModel.updateOne({ id: user.id }, { $set: { status } })
+      assert.equal((await login(agent())).status, 401)
+      assert.equal((await client.get('/api/auth/me')).status, 401)
+    }
+    await UserModel.updateOne({ id: user.id }, { $set: { status: 'active' } })
+    client = agent(); assert.equal((await login()).status, 200)
+  })
+  await check('V65 unverified password accounts are denied; legacy accounts remain compatible', async () => {
+    await UserModel.updateOne({ id: user.id }, { $set: { emailVerified: false } })
+    const denied = await login(agent())
+    assert.equal(denied.status, 401)
+    await UserModel.collection.updateOne({ id: user.id }, { $unset: { emailVerified: '' } })
+    assert.equal((await login(agent())).status, 200)
+    await UserModel.updateOne({ id: user.id }, { $set: { emailVerified: true } })
+  })
+  await check('V65 profile/preferences persist in MongoDB and reject mass assignment', async () => {
+    const initialPreferences = await UserModel.findOne({ id: user.id }).lean()
+    assert.equal(initialPreferences.preferences.theme, 'light')
+    assert.equal(initialPreferences.preferences.themePreferenceSet, false)
+    assert.equal((await client.patch('/api/account/profile').send({ role: 'admin' })).status, 400)
+    assert.equal((await client.patch('/api/account/preferences').send({ planId: 'pro' })).status, 400)
+    assert.equal((await client.patch('/api/account/preferences').send({ theme: 'system', language: 'en' })).status, 200)
+    assert.equal((await client.patch('/api/account/profile').send({ name: 'V65 isolated profile', avatarStyle: 'navy' })).status, 200)
+    const stored = await UserModel.findOne({ id: user.id }).lean()
+    assert.equal(stored.preferences.language, 'en'); assert.equal(stored.avatarStyle, 'navy'); assert.equal(stored.role, 'user')
+    assert.equal(stored.preferences.theme, 'system'); assert.equal(stored.preferences.themePreferenceSet, true)
+    otherUser = await createDevelopmentAccount({ username: 'v65_' + randomUUID().slice(0, 8), email: randomUUID() + '@example.invalid', role: 'user', password: signup.password })
+    assert.equal((await other.post('/api/auth/signin').send({ email: otherUser.email, password: signup.password })).status, 200)
+    assert.equal((await client.patch('/api/account/profile').send({ username: otherUser.username })).status, 409)
+    assert.equal((await client.patch('/api/account/profile').send({ username: 'v65_' + randomUUID().slice(0, 8) })).status, 200)
+    assert.equal((await client.patch('/api/account/profile').send({ username: 'v65_' + randomUUID().slice(0, 8) })).status, 429)
+  })
+  await check('V65 memory requires explicit consent; disabled memory is never retrieved', async () => {
+    assert.equal((await client.patch('/api/memories/settings').send({ memoryEnabled: true })).status, 400)
+    assert.equal((await client.patch('/api/memories/settings').send({ memoryEnabled: true, consent: true, autoRememberAllergies: true })).status, 200)
+    const created = await client.post('/api/memories').send({ category: 'allergy', content: 'I report an allergy to penicillin', confirmedByUser: true })
+    assert.equal(created.status, 201); memoryId = created.body.memory.id
+    const stored = await UserMemoryModel.findOne({ id: memoryId }).lean()
+    assert.ok(!stored.content.includes('penicillin')); assert.equal(stored.confirmationStatus, 'user_confirmed')
+    const context = await getActiveMemoryContext(user.id, 'penicillin allergy')
+    assert.equal(context.memoriesUsed.length, 1); assert.ok(context.promptBlock.includes('NOT CLINICAL EVIDENCE'))
+    assert.equal((await getActiveMemoryContext(user.id, 'sleep routines')).memoriesUsed.length, 0)
+    await client.patch('/api/memories/settings').send({ memoryEnabled: false })
+    assert.equal((await getActiveMemoryContext(user.id, 'penicillin allergy')).memoriesUsed.length, 0)
+  })
+  await check('V65 memory CRUD/export isolate owners and never expose ciphertext/fingerprints', async () => {
+    assert.equal((await other.patch('/api/memories/' + memoryId).send({ isLocked: false })).status, 404)
+    assert.equal((await other.delete('/api/memories/' + memoryId)).status, 404)
+    assert.equal((await other.get('/api/memories')).body.memories.length, 0)
+    assert.equal((await client.patch('/api/memories/' + memoryId).send({ isLocked: false })).status, 200)
+    assert.equal((await client.patch('/api/memories/' + memoryId).send({ content: 'Updated report' })).status, 400)
+    assert.equal((await client.patch('/api/memories/' + memoryId).send({ content: 'I report a penicillin allergy', confirmedByUser: true })).status, 200)
+    const exported = await client.get('/api/memories/export?format=json')
+    assert.equal(exported.status, 200); assert.equal(exported.body.sensitiveData, true)
+    assert.equal(exported.body.memories.length, 1); assert.ok(!('fingerprint' in exported.body.memories[0]))
+    assert.equal((await other.get('/api/memories/export?format=json')).body.memories.length, 0)
+  })
+  await check('V65 automatic extraction accepts exact own-user quotes only; proposals require confirmation', async () => {
+    const quote = 'I have a penicillin allergy'
+    const settings = { autoRememberAllergies: true }
+    const candidates = [{ category: 'allergy', quote, subject: 'self' }]
+    assert.equal(groundedProposals(candidates, [{ role: 'assistant', content: quote }], settings).length, 0)
+    assert.equal(groundedProposals(candidates, [{ role: 'user', content: quote }], settings).length, 1)
+    for (const text of ['My mother has an allergy', 'I might have an allergy', 'I do not have an allergy']) {
+      assert.equal(groundedProposals([{ category: 'allergy', quote: text, subject: 'self' }], [{ role: 'user', content: text }], settings).length, 0)
+    }
+    await client.patch('/api/memories/settings').send({ memoryEnabled: true })
+    const pending = await UserMemoryModel.create({ userId: user.id, category: 'allergy', content: encryptText('I report a latex allergy'), status: 'pending', confirmationStatus: 'pending', source: 'conversation', subject: 'self' })
+    assert.equal((await getActiveMemoryContext(user.id, 'latex')).memoriesUsed.length, 0)
+    assert.equal((await client.patch('/api/memories/' + pending.id).send({ confirmedByUser: true })).status, 200)
+    assert.equal((await getActiveMemoryContext(user.id, 'latex')).memoriesUsed.length, 1)
+    assert.equal((await getActiveMemoryContext(otherUser.id, 'latex')).memoriesUsed.length, 0)
+  })
+  await check('V65 JSON personal export and history deletion are owner-scoped, explicit and secret-free', async () => {
+    const own = randomUUID(), foreign = randomUUID()
+    for (const [id, userId] of [[own, user.id], [foreign, otherUser.id]]) await ConversationModel.create({ id, userId, title: 'Isolated fixture', specialtyId: 'general', messages: [{ id: randomUUID(), role: 'assistant', content: 'Reference information' }] })
+    const exported = await client.get('/api/account/data/export')
+    assert.equal(exported.status, 200)
+    const data = typeof exported.body === 'object' && Object.keys(exported.body).length ? exported.body : JSON.parse(exported.text)
+    assert.ok(data.conversations.some(item => item.id === own)); assert.ok(!data.conversations.some(item => item.id === foreign))
+    for (const field of ['passwordHash', 'billingToken', 'googleSub', 'fingerprint', 'refreshToken']) assert.ok(!JSON.stringify(data).includes('"' + field + '"'))
+    assert.equal((await client.delete('/api/account/data/history').send({})).status, 400)
+    assert.equal((await client.delete('/api/account/data/history').send({ confirmation: 'DELETE_HISTORY' })).status, 200)
+    assert.equal(await ConversationModel.countDocuments({ userId: user.id }), 0)
+    assert.equal(await ConversationModel.countDocuments({ userId: otherUser.id }), 1)
+  })
+  await check('V65 administrators cannot read health text without explicit time-limited owner consent', async () => {
+    const admin = await createDevelopmentAccount({ username: 'adm_' + randomUUID().slice(0, 8), email: randomUUID() + '@example.invalid', role: 'admin', password: signup.password })
+    administrator = agent()
+    assert.equal((await administrator.post('/api/auth/signin').send({ username: admin.username, password: signup.password })).status, 200)
+    const conversation = await ConversationModel.create({ id: randomUUID(), userId: user.id, title: 'PRIVATE_HEALTH_TITLE', specialtyId: 'general', messages: [{ id: randomUUID(), role: 'user', content: 'PRIVATE_HEALTH_CONTENT' }] })
+    const list = await administrator.get('/api/admin/conversations')
+    assert.equal(list.status, 200); assert.ok(!JSON.stringify(list.body).includes('PRIVATE_HEALTH'))
+    assert.equal((await administrator.get('/api/admin/conversations/' + conversation.id)).status, 403)
+    assert.equal((await other.patch('/api/account/support-access/' + conversation.id).send({ grant: true })).status, 404)
+    assert.equal((await client.patch('/api/account/support-access/' + conversation.id).send({ grant: true })).status, 200)
+    assert.equal((await administrator.get('/api/admin/conversations/' + conversation.id)).status, 200)
+    assert.equal(await AccountEventModel.countDocuments({ userId: user.id, actorId: admin.id, action: 'admin_conversation_view' }), 1)
+    assert.equal((await client.patch('/api/account/support-access/' + conversation.id).send({ grant: false })).status, 200)
+    assert.equal((await administrator.get('/api/admin/conversations/' + conversation.id)).status, 403)
+    assert.equal((await administrator.patch('/api/admin/users/' + otherUser.id).send({ status: 'locked' })).status, 200)
+    assert.equal((await other.get('/api/auth/me')).status, 401)
+    assert.equal((await administrator.patch('/api/admin/users/' + otherUser.id).send({ status: 'active' })).status, 200)
+    assert.equal((await administrator.patch('/api/admin/users/' + admin.id).send({ role: 'user' })).status, 400)
+  })
+  await check('V65 OAuth reauthentication requires the current linked subject (simulated Google)', async () => {
+    const subject = 'v65-own-' + randomUUID()
+    const link = await googleChallenge(client, 'link', subject, signup.email)
+    assert.equal((await client.post('/api/auth/identities/google').send(link)).status, 200)
+    const current = (await client.get('/api/auth/sessions')).body.sessions.find(item => item.current)
+    await AuthSessionModel.updateOne({ jti: current.id }, { $set: { authenticatedAt: new Date(Date.now() - 600000), reauthenticatedAt: new Date(Date.now() - 600000) } })
+    assert.equal((await client.get('/api/account/data/export')).status, 403)
+    const wrong = await googleChallenge(client, 'reauth', 'v65-foreign-' + randomUUID(), signup.email)
+    assert.equal((await client.post('/api/auth/reauth/google').send(wrong)).status, 401)
+    assert.equal((await client.get('/api/account/data/export')).status, 403)
+    const valid = await googleChallenge(client, 'reauth', subject, signup.email)
+    assert.equal((await client.post('/api/auth/reauth/google').send(valid)).status, 200)
+    assert.equal((await client.get('/api/account/data/export')).status, 200)
+    assert.equal((await client.post('/api/auth/reauth/google').send(valid)).status, 401)
+    assert.equal((await client.delete('/api/auth/identities/google')).status, 200)
+  })
+  await check('V65 anonymous feedback persists privately; actual Admin reply produces an owner notification', async () => {
+    const created = await client.post('/api/feedback').send({ content: 'Isolated V65 support request - no health data', category: 'bug', priority: 'high', isAnonymous: true })
+    assert.equal(created.status, 201)
+    const id = created.body.feedback.id
+    const list = (await administrator.get('/api/admin/feedbacks')).body.feedbacks
+    const item = list.find(item => item.id === id)
+    assert.ok(item); assert.equal(item.user, null); assert.ok(!item.userId); assert.ok(!item.metadata); assert.equal(item.userEmail, null)
+    assert.equal((await administrator.patch('/api/admin/feedbacks/' + id).send({ status: 'resolved', adminReply: 'Isolated administrator reply' })).status, 200)
+    const own = (await client.get('/api/feedback/me')).body.feedbacks.find(item => item.id === id)
+    assert.equal(own.adminReply, 'Isolated administrator reply'); assert.ok(!('adminNotes' in own)); assert.ok(!('metadata' in own))
+    assert.ok((await client.get('/api/account/notifications')).body.notifications.some(item => item.id === id && item.type === 'feedback'))
+    await client.patch('/api/account/preferences').send({ feedbackNotifications: false })
+    assert.ok(!(await client.get('/api/account/notifications')).body.notifications.some(item => item.id === id))
+    other = agent()
+    assert.equal((await other.post('/api/auth/signin').send({ email: otherUser.email, password: signup.password })).status, 200)
+    const foreign = await other.get('/api/feedback/me')
+    assert.equal(foreign.status, 200); assert.ok(!foreign.body.feedbacks.some(item => item.id === id))
+  })
+  await check('V65 Admin sandbox grants persist without inventing a payment; ordinary users cannot upgrade themselves', async () => {
+    assert.equal((await client.patch('/api/account/plan').send({ planId: 'pro' })).status, 403)
+    const granted = await administrator.patch('/api/admin/users/' + otherUser.id).send({ planId: 'pro' })
+    assert.equal(granted.status, 200); assert.equal(granted.body.user.planSource, 'sandbox_admin')
+    other = agent(); assert.equal((await other.post('/api/auth/signin').send({ email: otherUser.email, password: signup.password })).status, 200)
+    const me = await other.get('/api/auth/me')
+    assert.equal(me.status, 200); assert.equal(me.body.user.planId, 'pro'); assert.equal(me.body.user.planSource, 'sandbox_admin')
+    const changed = await other.patch('/api/account/password').send({ oldPassword: signup.password, newPassword: password() })
+    assert.equal(changed.status, 200); assert.ok(!/Max-Age|Expires=/i.test(changed.headers['set-cookie'][0]))
+    assert.equal((await other.patch('/api/account/plan').send({ planId: 'free' })).status, 200)
+    assert.equal((await other.get('/api/auth/me')).body.user.planId, 'free')
+  })
+  await check('V65 monthly quota is atomic under concurrency; settlement/retry cannot double count', async () => {
+    const quotaOwner = 'quota_' + randomUUID()
+    const attempts = await Promise.all(Array.from({ length: 10 }, () => reserveMonthlyUsage(quotaOwner, 1000, 300)))
+    const accepted = attempts.filter(Boolean)
+    assert.equal(accepted.length, 3)
+    const reservation = accepted[0]
+    await settleMonthlyUsage(quotaOwner, reservation, 200)
+    await settleMonthlyUsage(quotaOwner, reservation, 200)
+    assert.equal((await UsageBucketModel.findOne({ userId: quotaOwner }).lean()).used, 200)
+    for (const pending of accepted.slice(1)) await settleMonthlyUsage(quotaOwner, pending, 0)
+    assert.ok(await reserveMonthlyUsage(quotaOwner, 1000, 800))
+    assert.equal(await reserveMonthlyUsage(quotaOwner, 1000, 1), null)
+    await UsageBucketModel.updateOne({ userId: quotaOwner }, { $set: { 'reservations.$[].expiresAt': new Date(Date.now() - 1) } })
+    assert.ok(await reserveMonthlyUsage(quotaOwner, 1000, 800))
+    assert.equal(usagePeriod(new Date('2026-12-31T23:59:59Z')).resetsAt.toISOString(), '2027-01-01T00:00:00.000Z')
+    const usage = await client.get('/api/account/usage')
+    assert.equal(usage.status, 200); assert.equal(usage.body.measurement, 'estimated_chars_plus_context_allowance')
+    assert.ok(Array.isArray(usage.body.days)); assert.ok(usage.body.resetsAt)
+  })
+  await check('V65 email-change OTP binds owner/purpose, verifies mailbox and revokes old sessions', async () => {
+    const email = randomUUID() + '@example.invalid'
+    const before = await login(agent())
+    assert.equal((await client.post('/api/account/email-change/request').send({ email, captchaToken: captcha('email_change') })).status, 202)
+    const code = mail.get(email); assert.match(code, /^\d{6}$/)
+    assert.equal((await client.post('/api/auth/password-reset/confirm').send({ email, code, password: password() })).status, 400)
+    const changed = await client.post('/api/account/email-change/confirm').send({ email, code })
+    assert.equal(changed.status, 200); assert.equal(changed.body.user.email, email); assert.equal(changed.body.user.role, 'user')
+    assert.equal((await agent().get('/api/auth/me').set('Cookie', before.headers['set-cookie'][0].split(';')[0])).status, 401)
+    assert.equal((await client.post('/api/account/email-change/confirm').send({ email, code })).status, 400)
+    assert.equal((await client.get('/api/auth/me')).status, 200)
+  })
+  await check('V65 account deletion requires confirmation, removes owned data and revokes credentials', async () => {
+    assert.equal((await client.delete('/api/account/delete').send({ confirmation: 'wrong' })).status, 400)
+    assert.equal((await client.delete('/api/account/delete').send({ confirmation: 'DELETE' })).status, 200)
+    assert.equal((await client.get('/api/auth/me')).status, 401)
+    assert.equal(await UserModel.countDocuments({ id: user.id }), 0)
+    assert.equal(await UserMemoryModel.countDocuments({ userId: user.id }), 0)
+    assert.equal(await AuthSessionModel.countDocuments({ userId: user.id }), 0)
+    assert.equal(await AccountEventModel.countDocuments({ userId: user.id }), 0)
+    assert.equal(await UserModel.countDocuments({ id: otherUser.id }), 1)
+  })
+}

@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor U as Người dùng
+  participant UI as MemoryTab
+  participant API as /api/memories
+  participant DB as MongoDB
+  participant Enc as AES encryption helper
+  U->>UI: Bật ghi nhớ và thêm mục thử nghiệm
+  UI->>API: PATCH /settings; POST /
+  API->>API: Xác thực và kiểm tra quyền
+  API->>Enc: Mã hóa nội dung
+  Enc-->>API: Ciphertext
+  API->>DB: Lưu theo userId + audit
+  API-->>UI: Kết quả an toàn
+  U->>UI: Xem, sửa, khóa, xóa, xuất
+  UI->>API: GET/PATCH/DELETE /export
+  API->>DB: Truy vấn theo userId
+  DB-->>API: Bản ghi được phép
+  API-->>UI: Kết quả được giải mã hoặc tải file

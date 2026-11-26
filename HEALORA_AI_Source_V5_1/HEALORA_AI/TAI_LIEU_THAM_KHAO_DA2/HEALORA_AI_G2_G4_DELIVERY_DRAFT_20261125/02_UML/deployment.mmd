@@ -1,0 +1,16 @@
+flowchart TB
+  subgraph LocalHost[Windows laptop / local development]
+    W[Edge/Chrome]
+    FE[Vite Dev Server :5173]
+    BE[Node Express :4000]
+    MG[(MongoDB)]
+    OL[Ollama API]
+    DOC[Local reviewed corpus]
+  end
+  W --> FE
+  FE --> BE
+  BE --> MG
+  BE --> OL
+  BE --> DOC
+  OL --> Q[Qwen2.5:3b + nomic-embed-text]
+  note[Neo4j / external paid LLM not required for core demo] -.-> BE

@@ -1,0 +1,92 @@
+{
+  "project": "HEALORA AI",
+  "evaluated_at": "2026-11-20T10:52:57.135Z",
+  "mode": "static",
+  "checks": [
+    {
+      "id": "file:package.json",
+      "status": "PASS",
+      "detail": "Present"
+    },
+    {
+      "id": "file:back_end/package.json",
+      "status": "PASS",
+      "detail": "Present"
+    },
+    {
+      "id": "file:back_end/src/server.js",
+      "status": "PASS",
+      "detail": "Present"
+    },
+    {
+      "id": "file:back_end/.env.ollama.example",
+      "status": "PASS",
+      "detail": "Present"
+    },
+    {
+      "id": "file:HEALORA_SETUP.md",
+      "status": "PASS",
+      "detail": "Present"
+    },
+    {
+      "id": "ollama-config",
+      "status": "PASS",
+      "detail": "An Ollama config key must exist"
+    },
+    {
+      "id": "backend-js-syntax",
+      "status": "PASS",
+      "detail": "139 JS/MJS files checked; failures: none"
+    },
+    {
+      "id": "frontend-tests",
+      "status": "NOT_RUN",
+      "detail": "Run node scripts/eval-lifecycle.mjs --full after npm ci"
+    },
+    {
+      "id": "backend-tests",
+      "status": "NOT_RUN",
+      "detail": "Run node scripts/eval-lifecycle.mjs --full after npm ci"
+    },
+    {
+      "id": "frontend-build",
+      "status": "NOT_RUN",
+      "detail": "Run node scripts/eval-lifecycle.mjs --full after npm ci"
+    },
+    {
+      "id": "ollama-live-chat",
+      "status": "NOT_RUN",
+      "detail": "Requires live integration/manual evaluation; do not infer from static checks"
+    },
+    {
+      "id": "ollama-live-embedding",
+      "status": "NOT_RUN",
+      "detail": "Requires live integration/manual evaluation; do not infer from static checks"
+    },
+    {
+      "id": "mongodb-persistence",
+      "status": "NOT_RUN",
+      "detail": "Requires live integration/manual evaluation; do not infer from static checks"
+    },
+    {
+      "id": "rag-citation-quality",
+      "status": "NOT_RUN",
+      "detail": "Requires live integration/manual evaluation; do not infer from static checks"
+    },
+    {
+      "id": "medical-safety",
+      "status": "NOT_RUN",
+      "detail": "Requires live integration/manual evaluation; do not infer from static checks"
+    },
+    {
+      "id": "paypal-sandbox",
+      "status": "NOT_RUN",
+      "detail": "Requires live integration/manual evaluation; do not infer from static checks"
+    }
+  ],
+  "summary": {
+    "PASS": 7,
+    "FAIL": 0,
+    "NOT_RUN": 9
+  }
+}

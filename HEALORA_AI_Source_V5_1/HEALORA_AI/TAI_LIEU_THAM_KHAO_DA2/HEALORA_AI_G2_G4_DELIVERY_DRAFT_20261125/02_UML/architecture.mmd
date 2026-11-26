@@ -1,0 +1,15 @@
+flowchart LR
+  B[Browser React/Vite] -->|HTTPS/HTTP local, cookie session| E[Express API :4000]
+  E --> A[Authentication / RBAC]
+  E --> C[Chat orchestration]
+  E --> M[Health Memory API]
+  E --> D[(MongoDB)]
+  A --> D
+  M --> D
+  C --> D
+  C --> O[Ollama / Qwen2.5 3B]
+  C --> R[RAG retrieval / corpus approval]
+  R --> N[Local documents]
+  R --> V[nomic-embed-text]
+  V --> O
+  C --> S[Medical safety / disclaimer]

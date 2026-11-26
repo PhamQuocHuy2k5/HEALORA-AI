@@ -1,0 +1,65 @@
+/* HEALORA AI V6.4 — approved palette. No runtime font service is required. */
+:root {
+  color-scheme: light;
+  --brand-navy: #0F2742;
+  --brand-blue: #2563EB;
+  --brand-blue-hover: #1D4ED8;
+  --brand-teal: #0D9488;
+  --brand-ai: #38BDF8;
+  --bg-app: #F8FAFC;
+  --bg-sidebar: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #EFF6FF;
+  --bg-input: #FFFFFF;
+  --bg-user-bubble: #EFF6FF;
+  --bg-chip: #FFFFFF;
+  --bg-chip-hover: #EFF6FF;
+  --bg-accent: var(--brand-blue);
+  --bg-accent-hover: var(--brand-blue-hover);
+  --bg-accent-soft: #EFF6FF;
+  --bg-mint: #F0FDFA;
+  --text-primary: #0F172A;
+  --text-heading: var(--brand-navy);
+  --text-secondary: #64748B;
+  --text-muted: #64748B;
+  --text-on-accent: #FFFFFF;
+  --text-link: #1D4ED8;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --border-light: var(--border-subtle);
+  --success: #059669;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --danger-bg: #FEF2F2;
+  --shadow-sm: 0 2px 5px rgb(15 39 66 / .04);
+  --shadow-md: 0 12px 35px rgb(15 39 66 / .09);
+  --shadow-card: 0 8px 32px rgb(15 39 66 / .05);
+  --shadow-float: 0 24px 70px rgb(15 39 66 / .12);
+  --font-sans: 'Be Vietnam Pro', Inter, 'Segoe UI', system-ui, sans-serif;
+  --text-xs: .75rem;
+  --text-sm: .875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --leading-body: 1.75;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px; --space-24: 96px;
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 24px; --radius-panel: 24px;
+  --motion-fast: 160ms; --motion-normal: 240ms; --ease-out: cubic-bezier(.2,.8,.2,1);
+  /* Media queries below use these values literally: CSS var() is not supported in media conditions. */
+  --breakpoint-mobile: 640px; --breakpoint-tablet: 960px; --breakpoint-desktop: 1280px;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg-app: #0B1220; --bg-sidebar: #101C2E; --bg-surface: #132138;
+  --bg-surface-hover: #1B304E; --bg-input: #132138; --bg-user-bubble: #1B304E;
+  --bg-chip: #132138; --bg-chip-hover: #1B304E; --bg-accent: #2563EB;
+  --bg-accent-hover: #1D4ED8; --bg-accent-soft: #1B304E; --bg-mint: #102D30;
+  --text-primary: #E7EEF8; --text-heading: #F1F5F9; --text-secondary: #ACBBD0;
+  --text-muted: #ACBBD0; --text-link: #93C5FD;
+  --border-subtle: #2A3E59; --border-strong: #48617E;
+  --danger: #FCA5A5; --danger-bg: #3E202A;
+  --success: #34D399; --warning: #FBBF24;
+  --shadow-card: 0 8px 30px rgb(0 0 0 / .12);
+}
+

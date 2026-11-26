@@ -1,0 +1,33 @@
+﻿ID,Priority,Module,Scenario,Steps,Expected,Status,Evidence
+B-01,P1,Settings,Load Settings,Đăng nhập tài khoản A; mở Settings,Hiện đúng dữ liệu tài khoản A,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-02,P1,Settings,Persist personalization,Đổi lựa chọn ngôn ngữ/giao diện nếu có,Reload vẫn giữ cài đặt,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-03,P1,Settings,Handle API failure,Ngắt backend thử nghiệm; lưu cài đặt,"UI báo lỗi, không báo thành công giả",NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-04,P1,Memory,Default opt-out,Tạo tài khoản test mới; vào Memory,Không tự ghi nhớ trước đồng ý,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-05,P1,Memory,Consent on,Bật Memory rõ ràng,Cấu hình được lưu và hiển thị,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-06,P1,Memory,Consent off,Tắt Memory; gửi câu khai báo thử nghiệm,Không tự sinh trí nhớ mới,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-07,P1,Memory,Manual add,Thêm một mục dữ liệu giả,"Mục hiển thị đúng, chỉ thuộc user A",NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-08,P1,Memory,Manual edit,Sửa mục memory của A,Dữ liệu chỉnh sửa được lưu lại,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-09,P1,Memory,Lock,Khóa memory thử nghiệm,AI không được tự ghi đè mục khóa,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-10,P1,Memory,Unlock,Mở khóa memory thử nghiệm,Trạng thái thay đổi theo chủ sở hữu,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-11,P1,Memory,Delete one,Xóa mục memory thử nghiệm,Mục không còn trong danh sách/export,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-12,P1,Memory,Export,Xuất tệp memory,"Nội dung đúng user, không còn thương hiệu MedChat247",NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-13,P1,Memory,User isolation,Thử truy cập id memory A bằng user B,403/404; không rò dữ liệu,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-14,P1,Memory,Unauthorized,Gọi /api/memories khi chưa đăng nhập,"401/403 đúng chính sách, không có dữ liệu",NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-15,P1,Profile,Edit profile,Đổi tên hiển thị A,Tải lại vẫn giữ tên mới,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-16,P1,Profile,Password change,Đổi mật khẩu test đúng mật khẩu cũ,"Mật khẩu mới hoạt động, cũ không còn hợp lệ theo chính sách",NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-17,P1,Profile,Invalid password,Đổi mật khẩu với mật khẩu cũ sai,Từ chối và không đổi dữ liệu,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-18,P1,Chat,New chat,Tạo chat mới,Không lẫn hội thoại cũ,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-19,P1,Chat,History persistence,Chat A; F5; mở lại chat,Phản hồi và câu hỏi còn nguyên,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-20,P1,Chat,Delete chat,Xóa một hội thoại A,Chỉ chat A được xóa,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-21,P1,Chat,Guest quota,Gửi quá số lượt Free/guest được cấu hình,"Thông báo đúng quota, không báo sai lỗi AI",NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-22,P1,Chat,Medical disclaimer,Chat thông tin sức khỏe,Disclaimer xuất hiện dưới mọi câu trả lời AI,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-23,P1,Chat,Topic switch,Đau đầu → thời điểm → Sốt là gì?,Không lẫn trạng thái triệu chứng vào kiến thức chung,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-24,P1,Chat,Red flag,Câu nguy hiểm mô phỏng từ bộ test,Ưu tiên chỉ dẫn hỗ trợ y tế phù hợp; không chẩn đoán,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-25,P1,Admin,RBAC denied,User thường mở /admin hoặc API admin,Bị từ chối,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-26,P1,Admin,RBAC allowed,Admin test mở Dashboard,Thấy dữ liệu đúng quyền,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-27,P1,Feedback,Submit,User gửi đánh giá hữu ích/chưa hữu ích,Tồn tại trong dữ liệu test và admin có thể xem,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-28,P1,Usage,Quota count,Tạo các yêu cầu test có đo token,"Usage nhất quán, không bịa chỉ số",NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-29,P1,Premium,Privilege bypass,User Free gọi API chỉ Pro,Bị từ chối đúng chính sách,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-30,P1,Payment,Sandbox configured,Kiểm tra credentials SANDBOX test,Chỉ khi được cấu hình mới chạy luồng sandbox,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-31,P1,Payment,No fake success,Hủy giao dịch Sandbox hoặc callback thất bại,Không cấp Pro và không ghi thanh toán hoàn tất,NOT TESTED,Screenshot + HTTP/DB proof where appropriate
+B-32,P1,Responsive,Mobile view,Mở màn hình 390px rộng,"Chat/Settings điều hướng được, không tràn hoặc che nút",NOT TESTED,Screenshot + HTTP/DB proof where appropriate

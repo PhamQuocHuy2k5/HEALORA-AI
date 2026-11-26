@@ -1,0 +1,36 @@
+{
+  "name": "healora-ai",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui:http": "node --test scripts/ui-http.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "preview": "vite preview",
+    "verify:gate1": "node scripts/gate1-verification.mjs && node scripts/security-config-check.mjs",
+    "preflight:local": "node scripts/local-preflight.mjs",
+    "config:local": "node scripts/create-local-config.mjs",
+    "test:preflight": "node --test scripts/local-preflight.test.mjs scripts/service-probes.test.mjs",
+    "verify:ollama:live": "node scripts/verify-ollama-inference.mjs",
+    "test:ollama:probe": "node --test scripts/verify-ollama-inference.test.mjs",
+    "test:medical-disclaimer": "node --test scripts/medical-disclaimer.test.mjs",
+    "test:medical-presentation": "node --test src/utils/medicalPresentation.test.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.3",
+    "oxlint": "^1.71.0",
+    "vite": "^8.1.1",
+    "vitest": "^4.1.11"
+  }
+}
